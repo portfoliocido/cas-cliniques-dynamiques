@@ -2,9 +2,6 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<!-- This site is hosted on Netlify. Anyone can build and deploy a site
-     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=d52b4b2e-062a-42a7-b947-5b35c2ae9a4d
-     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Cas Cliniques Dynamiques — CIDO</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMwZjZlNTYiLz48dGV4dCB4PSI1MCUiIHk9IjU1JSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIyOCI+Q0lETzwvdGV4dD48L3N2Zz4=">
@@ -599,6 +596,7 @@ html, body {
   pointer-events: none; z-index: 100; white-space: nowrap;
 }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+img.cat-img-missing{display:none!important}
 </style>
 </head>
 <body>
@@ -789,6 +787,7 @@ html, body {
 <div id="toast"></div>
 
 <script>
+document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.classList.add("cat-img-missing")},true);
 // ════════════════════════════════════════════════════
 //  CONFIG
 // ════════════════════════════════════════════════════
