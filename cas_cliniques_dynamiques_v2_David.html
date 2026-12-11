@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=d52b4b2e-062a-42a7-b947-5b35c2ae9a4d
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Cas Cliniques Dynamiques — CIDO</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTIiIGZpbGw9IiMwZjZlNTYiLz48dGV4dCB4PSI1MCUiIHk9IjU1JSIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0id2hpdGUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iYm9sZCIgZm9udC1zaXplPSIyOCI+Q0lETzwvdGV4dD48L3N2Zz4=">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --surface: #ffffff;
+  --surface2: #f0eeea;
+  --border: #e4e1da;
+  --border-md: #d0cdc4;
+  --text: #1a1916;
+  --text-2: #6b6860;
+  --text-3: #a8a59e;
+  --accent: #0f6e56;
+  --accent-light: #e1f5ee;
+  --accent-mid: #1d9e75;
+
+  --cat-ortho: #9333ea;
+  --cat-ortho-bg: #f3f0fe;
+  --cat-neuro: #ea6c00;
+  --cat-neuro-bg: #fff4e6;
+  --cat-digestif: #16a34a;
+  --cat-digestif-bg: #eaf7f0;
+  --cat-uro: #c2185b;
+  --cat-uro-bg: #fce4ec;
+  --cat-cardio: #c62828;
+  --cat-cardio-bg: #fdecea;
+  --cat-pneumo: #0277bd;
+  --cat-pneumo-bg: #e3f2fd;
+
+  --r: 12px;
+  --r-sm: 8px;
+  --r-lg: 16px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%; width: 100%;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 2px; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+@keyframes slideDown { from { opacity:0; transform:translateY(-8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes scaleIn { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+.fade-up { animation: fadeUp .35s cubic-bezier(.16,1,.3,1) both; }
+.fade-in { animation: fadeIn .25s ease both; }
+
+/* ═══════════════════════════════════════════
+   LOGIN SCREEN
+═══════════════════════════════════════════ */
+#login-screen {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--bg);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+#login-screen.hidden { display: none; }
+
+.login-card {
+  width: 100%; max-width: 380px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 36px 32px;
+  text-align: center;
+  animation: scaleIn .3s cubic-bezier(.16,1,.3,1);
+}
+.login-logo {
+  width: 72px; height: 72px;
+  margin: 0 auto 20px;
+}
+.login-logo img { width: 100%; height: 100%; object-fit: contain; }
+.login-title { font-size: 1.3rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.login-sub { font-size: .875rem; color: var(--text-2); margin-bottom: 28px; line-height: 1.5; }
+.login-field { margin-bottom: 14px; text-align: left; }
+.login-field label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); margin-bottom: 6px; }
+.login-input {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 11px 14px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: .95rem;
+  color: var(--text);
+  outline: none;
+  transition: border-color .2s;
+}
+.login-input:focus { border-color: var(--accent); }
+.login-input.error { border-color: #c62828; animation: shake .3s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+#login-error { font-size: .78rem; color: #c62828; min-height: 1.2em; margin-top: 6px; text-align: left; }
+.login-btn {
+  width: 100%; padding: 12px;
+  background: var(--accent); color: white;
+  border: none; border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem; font-weight: 600;
+  cursor: pointer; margin-top: 6px;
+  transition: background .2s, transform .1s;
+}
+.login-btn:hover { background: #0a5240; }
+.login-btn:active { transform: scale(.98); }
+.login-hint { font-size: .72rem; color: var(--text-3); margin-top: 16px; }
+
+/* ═══════════════════════════════════════════
+   APP SHELL
+═══════════════════════════════════════════ */
+#app {
+  display: flex; flex-direction: column;
+  height: 100%; width: 100%;
+}
+#app.hidden { display: none; }
+
+/* ── HEADER ── */
+#header {
+  flex-shrink: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding-top: env(safe-area-inset-top);
+  z-index: 50;
+}
+.header-main {
+  display: flex; align-items: center;
+  padding: 10px 16px;
+  gap: 10px;
+}
+.header-logo { height: 36px; width: auto; object-fit: contain; flex-shrink: 0; }
+.header-logo-fallback {
+  height: 36px; width: 36px; border-radius: 9px;
+  background: var(--accent); display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .7rem; color: white; letter-spacing: .02em;
+  flex-shrink: 0;
+}
+.header-title { font-size: .95rem; font-weight: 600; color: var(--text); flex: 1; min-width: 0; }
+.header-title span { color: var(--text-2); font-weight: 400; }
+.header-user {
+  display: flex; align-items: center; gap: 8px;
+  font-size: .78rem; color: var(--text-2);
+  flex-shrink: 0;
+}
+.header-avatar {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--accent-light); color: var(--accent);
+  font-size: .7rem; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer;
+}
+.header-user-name { display: none; }
+@media (min-width: 480px) { .header-user-name { display: block; } }
+
+/* Header secundaire: filters */
+.header-filters {
+  padding: 8px 16px 10px;
+  display: flex; align-items: center; gap: 8px;
+  overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none;
+  border-top: 1px solid var(--border);
+}
+.header-filters::-webkit-scrollbar { display: none; }
+#cat-chips { display: flex; gap: 8px; }
+
+/* Header detail (cas ouvert) */
+#header-detail {
+  display: none;
+  align-items: center;
+  padding: 10px 16px;
+  gap: 10px;
+  border-top: 1px solid var(--border);
+}
+#header-detail.visible { display: flex; }
+.hd-back {
+  display: flex; align-items: center; gap: 3px;
+  font-size: .85rem; font-weight: 600; color: var(--accent);
+  cursor: pointer; padding: 4px 0; flex-shrink: 0;
+}
+.hd-back svg { width: 16px; height: 16px; }
+.hd-patient { font-size: .85rem; font-weight: 600; color: var(--text); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; }
+.hd-nav { display: flex; gap: 4px; flex-shrink: 0; }
+.hd-nav-btn {
+  width: 28px; height: 28px; border-radius: var(--r-sm);
+  border: 1px solid var(--border); background: var(--surface2);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-2); transition: all .15s;
+}
+.hd-nav-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.hd-nav-btn:disabled { opacity: .3; cursor: not-allowed; }
+.hd-nav-btn svg { width: 14px; height: 14px; }
+
+/* Zone filtres tags */
+#zone-tags {
+  background: var(--surface2);
+  border-top: 1px solid var(--border);
+  padding: 8px 16px;
+  display: none;
+  flex-wrap: wrap; gap: 6px;
+}
+#zone-tags.open { display: flex; }
+
+/* ── CHIPS FILTRES ── */
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 11px; border-radius: 99px;
+  font-size: .75rem; font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-2);
+  cursor: pointer; white-space: nowrap;
+  transition: all .15s; flex-shrink: 0;
+}
+.chip:hover { border-color: var(--border-md); color: var(--text); }
+.chip.active { border-color: transparent; color: white; }
+.chip .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.chip-tag { background: var(--surface2); }
+.chip-tag.active { background: var(--text); border-color: var(--text); color: white; }
+.chip-zones {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px; border-radius: 99px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  border: 1px solid var(--border-md); background: var(--surface); color: var(--text-2);
+  cursor: pointer; transition: all .15s; flex-shrink: 0;
+}
+.chip-zones.open { background: var(--text); border-color: var(--text); color: white; }
+
+/* Search bar */
+.search-wrap {
+  padding: 0 16px 10px;
+  display: none;
+}
+.search-wrap.visible { display: block; }
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 8px 12px;
+}
+.search-box svg { width: 15px; height: 15px; color: var(--text-3); flex-shrink: 0; }
+.search-box input {
+  background: none; border: none; outline: none;
+  font-family: 'DM Sans', sans-serif; font-size: .875rem;
+  color: var(--text); width: 100%;
+}
+.search-box input::placeholder { color: var(--text-3); }
+.search-box .clear-btn {
+  background: none; border: none; cursor: pointer;
+  color: var(--text-3); font-size: 1rem; line-height: 1; padding: 0;
+  display: none;
+}
+.search-box input:not(:placeholder-shown) ~ .clear-btn { display: block; }
+
+/* ── MAIN CONTENT ── */
+#main {
+  flex: 1; overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+/* ══════════════════════
+   WELCOME VIEW
+══════════════════════ */
+#welcome-view {
+  position: fixed; inset: 0; z-index: 100;
+  background: var(--bg);
+  display: flex; flex-direction: column; align-items: center;
+  overflow-y: auto;
+  padding: 0 0 32px;
+  transition: transform .45s cubic-bezier(.16,1,.3,1), opacity .45s ease;
+}
+#welcome-view.hidden { transform: translateY(-100%); opacity: 0; pointer-events: none; }
+
+.wv-inner { width: 100%; max-width: 460px; padding: 0 20px; }
+.wv-hero { text-align: center; padding: 40px 0 28px; }
+.wv-logo { height: 80px; object-fit: contain; margin-bottom: 16px; }
+.wv-greeting { font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.wv-sub { font-size: .9rem; color: var(--text-2); line-height: 1.6; }
+
+.wv-cats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.wv-cat {
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 18px 14px;
+  background: var(--surface);
+  cursor: pointer;
+  transition: all .2s;
+  display: flex; align-items: center; gap: 12px;
+  position: relative; overflow: hidden;
+}
+.wv-cat:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+.wv-cat:active { transform: scale(.98); }
+.wv-cat.active { border-width: 2px; }
+.wv-cat-icon {
+  width: 46px; height: 46px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.wv-cat-icon img { width: 28px; height: 28px; object-fit: contain; }
+.wv-cat-info { flex: 1; min-width: 0; }
+.wv-cat-name { font-size: .95rem; font-weight: 700; color: var(--text); }
+.wv-cat-count { font-size: .78rem; color: var(--text-2); margin-top: 2px; }
+.wv-cat-check {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .2s;
+}
+.wv-cat.active .wv-cat-check { border-color: transparent; }
+.wv-cat-check svg { width: 12px; height: 12px; stroke: white; display: none; }
+.wv-cat.active .wv-cat-check svg { display: block; }
+
+.wv-cta {
+  width: 100%; padding: 14px;
+  background: var(--accent); color: white;
+  border: none; border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: background .2s, transform .1s;
+  box-shadow: 0 4px 16px rgba(15,110,86,.25);
+}
+.wv-cta:hover { background: #0a5240; }
+.wv-cta:active { transform: scale(.98); }
+.wv-cta svg { width: 18px; height: 18px; }
+.wv-footer { font-size: .72rem; color: var(--text-3); text-align: center; }
+
+/* ══════════════════════
+   GRID VIEW
+══════════════════════ */
+#grid-view { padding: 16px; max-width: 1200px; margin: 0 auto; }
+
+.grid-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.grid-info { font-size: .8rem; color: var(--text-2); font-weight: 500; }
+.grid-info strong { color: var(--text); }
+
+.grid-actions { display: flex; gap: 6px; }
+.icon-btn {
+  width: 32px; height: 32px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; color: var(--text-2);
+  transition: all .15s;
+}
+.icon-btn:hover { border-color: var(--border-md); color: var(--text); }
+.icon-btn.active { background: var(--text); border-color: var(--text); color: white; }
+.icon-btn svg { width: 15px; height: 15px; }
+
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+/* Case Card */
+.case-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 14px;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex; flex-direction: column;
+  animation: fadeUp .3s cubic-bezier(.16,1,.3,1) both;
+  position: relative;
+}
+.case-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.07); border-color: var(--border-md); }
+.case-card:active { transform: scale(.99); }
+.case-card.done { background: var(--surface2); opacity: .85; }
+
+.card-top { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.card-badges { display: flex; gap: 5px; flex-wrap: wrap; }
+.badge {
+  font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 5px;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.badge-icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.badge-icon img { width: 12px; height: 12px; object-fit: contain; }
+.badge-tag { background: var(--surface2); color: var(--text-2); border: 1px solid var(--border); }
+.badge-custom { background: rgba(15,110,86,.1); color: var(--accent); }
+
+.card-check {
+  width: 20px; height: 20px; border-radius: 5px;
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; cursor: pointer; transition: all .2s;
+  margin-top: 1px;
+}
+.card-check:hover { border-color: var(--accent-mid); }
+.card-check.ticked { border-color: transparent; }
+.card-check svg { width: 11px; height: 11px; display: none; }
+.card-check.ticked svg { display: block; }
+
+.card-title { font-size: .97rem; font-weight: 600; color: var(--text); line-height: 1.4; margin-bottom: 7px; }
+.card-preview { font-size: .85rem; color: var(--text-2); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; flex: 1; }
+.card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.card-cta { font-size: .82rem; font-weight: 600; display: flex; align-items: center; gap: 3px; }
+.card-cta svg { width: 13px; height: 13px; transition: transform .15s; }
+.case-card:hover .card-cta svg { transform: translateX(3px); }
+.card-done-badge { font-size: .78rem; font-weight: 600; color: var(--accent-mid); display: flex; align-items: center; gap: 3px; }
+.card-done-badge svg { width: 13px; height: 13px; }
+
+.empty-state { text-align: center; padding: 64px 20px; color: var(--text-2); }
+.empty-state svg { width: 40px; height: 40px; margin: 0 auto 12px; opacity: .3; }
+.empty-state p { font-size: .875rem; }
+
+/* ══════════════════════
+   DETAIL VIEW
+══════════════════════ */
+#detail-view { display: none; max-width: 640px; margin: 0 auto; padding: 16px; }
+#detail-view.visible { display: block; }
+
+.detail-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.detail-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.detail-title { font-size: 1.15rem; font-weight: 700; color: var(--text); line-height: 1.4; margin-bottom: 8px; }
+.detail-progress { display: flex; gap: 4px; }
+.dp-bar { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background .3s; }
+.dp-bar.filled { background: var(--accent); }
+
+.step-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-md);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  animation: fadeUp .3s cubic-bezier(.16,1,.3,1) both;
+}
+.step-label { font-size: .65rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 6px; }
+.step-text { font-size: .975rem; color: var(--text); line-height: 1.7; font-weight: 400; }
+
+/* ══════════════════════
+   STATS VIEW
+══════════════════════ */
+#stats-view { display: none; padding: 16px; max-width: 640px; margin: 0 auto; }
+#stats-view.visible { display: block; }
+.stats-title { font-size: 1rem; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+.stats-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 14px;
+  text-align: center;
+}
+.stat-n { font-size: 1.75rem; font-weight: 700; color: var(--text); line-height: 1; margin-bottom: 4px; }
+.stat-l { font-size: .72rem; color: var(--text-2); }
+.stat-highlight { color: var(--accent-mid); }
+.stat-warn { color: var(--cat-neuro); }
+
+.stats-section-label { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 10px; }
+.cat-progress-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.cat-progress-row:last-child { border-bottom: none; }
+.cpr-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.cpr-name { font-size: .82rem; font-weight: 500; color: var(--text); flex: 1; }
+.cpr-bar-wrap { width: 100px; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; }
+.cpr-bar { height: 100%; border-radius: 3px; transition: width .6s cubic-bezier(.16,1,.3,1); }
+.cpr-pct { font-size: .72rem; color: var(--text-2); width: 34px; text-align: right; font-weight: 500; }
+.cpr-counts { font-size: .7rem; color: var(--text-3); width: 44px; text-align: right; }
+
+/* ══════════════════════
+   FAB
+══════════════════════ */
+#fab {
+  position: fixed; bottom: calc(80px + env(safe-area-inset-bottom)); right: 18px;
+  width: 50px; height: 50px; border-radius: 14px;
+  background: var(--text); color: white;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; z-index: 40;
+  box-shadow: 0 4px 16px rgba(0,0,0,.18);
+  transition: transform .2s, background .2s;
+}
+#fab:hover { transform: scale(1.05) rotate(-8deg); }
+#fab:active { transform: scale(.95); }
+#fab svg { width: 22px; height: 22px; }
+#fab.hidden { display: none; }
+
+/* ══════════════════════
+   ACTION BAR
+══════════════════════ */
+#action-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 10px 16px;
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+  display: none;
+}
+#action-bar.visible { display: block; }
+.action-bar-inner { max-width: 640px; margin: 0 auto; display: flex; gap: 8px; }
+
+.btn-next {
+  flex: 2; padding: 12px;
+  background: var(--accent); color: white;
+  border: none; border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: background .2s, transform .1s;
+}
+.btn-next:hover { background: #0a5240; }
+.btn-next:active { transform: scale(.98); }
+.btn-next svg { width: 16px; height: 16px; }
+
+.btn-secondary {
+  flex: 1; padding: 12px;
+  background: var(--surface2);
+  color: var(--text-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .82rem; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+  transition: all .15s;
+}
+.btn-secondary:hover { border-color: var(--border-md); color: var(--text); }
+.btn-secondary:active { transform: scale(.98); }
+.btn-secondary svg { width: 14px; height: 14px; }
+.btn-finish {
+  flex: 2; padding: 12px;
+  background: var(--accent-light); color: var(--accent);
+  border: 1px solid rgba(15,110,86,.2);
+  border-radius: var(--r-sm);
+  font-family: 'DM Sans', sans-serif;
+  font-size: .9rem; font-weight: 700;
+  cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all .15s;
+}
+.btn-finish:hover { background: rgba(15,110,86,.12); }
+.btn-finish svg { width: 16px; height: 16px; }
+
+/* ══════════════════════
+   USER MENU
+══════════════════════ */
+#user-menu {
+  position: fixed; top: 56px; right: 12px; z-index: 150;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 12px;
+  min-width: 200px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.12);
+  animation: slideDown .2s cubic-bezier(.16,1,.3,1);
+  display: none;
+}
+#user-menu.open { display: block; }
+.um-user { display: flex; align-items: center; gap: 10px; padding: 4px 0 12px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.um-avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--accent-light); color: var(--accent); font-size: .85rem; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.um-name { font-size: .82rem; font-weight: 700; color: var(--text); }
+.um-mail { font-size: .72rem; color: var(--text-3); }
+.um-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px; border-radius: var(--r-sm);
+  font-size: .82rem; color: var(--text-2);
+  cursor: pointer; transition: background .15s;
+}
+.um-item:hover { background: var(--surface2); color: var(--text); }
+.um-item svg { width: 15px; height: 15px; flex-shrink: 0; }
+.um-item.danger { color: #c62828; }
+.um-item.danger:hover { background: #fdecea; }
+
+/* TOAST */
+#toast {
+  position: fixed; bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--text); color: white;
+  font-size: .82rem; font-weight: 500;
+  padding: 9px 18px; border-radius: 99px;
+  opacity: 0; transition: all .3s cubic-bezier(.16,1,.3,1);
+  pointer-events: none; z-index: 100; white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ════════════════════════════ LOGIN ═══ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <img src="logovertminimal.png" alt="CIDO" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+      <div style="display:none;width:72px;height:72px;background:var(--accent);border-radius:16px;align-items:center;justify-content:center;font-weight:700;font-size:1rem;color:white;margin:0 auto">CIDO</div>
+    </div>
+    <div class="login-title">Cas Cliniques Dynamiques</div>
+    <div class="login-sub">Connectez-vous avec votre adresse CIDO pour accéder à la plateforme.</div>
+    <div class="login-field">
+      <label>Adresse e-mail</label>
+      <input type="email" id="login-email" class="login-input" placeholder="prenom.nom@cido.fr" autocomplete="email" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div id="login-error"></div>
+    <button class="login-btn" onclick="doLogin()">Accéder à la plateforme</button>
+    <div class="login-hint">Accès réservé aux membres CIDO</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════ APP ═════ -->
+<div id="app" class="hidden">
+
+  <!-- WELCOME -->
+  <div id="welcome-view">
+    <div class="wv-inner">
+      <div class="wv-hero fade-up">
+        <img src="logovertminimal.png" class="wv-logo" alt="CIDO" onerror="this.style.display='none'">
+        <div class="wv-greeting" id="wv-greeting">Bonjour !</div>
+        <div class="wv-sub">Sélectionnez les systèmes à évaluer aujourd'hui.</div>
+      </div>
+      <div class="wv-cats fade-up" id="wv-cats" style="animation-delay:.05s"></div>
+      <div class="fade-up" style="animation-delay:.1s">
+        <button class="wv-cta" onclick="startApp()">
+          <span id="wv-cta-text">Commencer l'évaluation</span>
+          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+        </button>
+        <div class="wv-footer">CIDO — D. Gaspari — 2026</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <div id="header">
+    <div class="header-main">
+      <img src="logovertminimal.png" class="header-logo" alt="CIDO" onerror="this.style.display='none';document.querySelector('.header-logo-fallback').style.display='flex'">
+      <div class="header-logo-fallback" style="display:none">CIDO</div>
+      <div class="header-title">Cas Cliniques <span id="header-cat-label"></span></div>
+      <div class="header-user">
+        <span class="header-user-name" id="header-username"></span>
+        <div class="header-avatar" id="header-avatar" onclick="toggleUserMenu()">?</div>
+      </div>
+    </div>
+    <div class="search-wrap" id="search-wrap">
+      <div class="search-box">
+        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round" stroke-width="2"/></svg>
+        <input type="text" id="search-input" placeholder="Rechercher un cas, une zone…" oninput="renderGrid()">
+        <button class="clear-btn" onclick="clearSearch()">×</button>
+      </div>
+    </div>
+    <div class="header-filters" id="header-filters">
+      <div class="chip-zones" id="btn-zones" onclick="toggleZoneTags()">ZONES</div>
+      <div id="cat-chips"></div>
+    </div>
+    <div id="zone-tags"></div>
+    <div id="header-detail">
+      <div class="hd-back" onclick="goBack()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        Retour
+      </div>
+      <div class="hd-patient" id="hd-patient">—</div>
+      <div class="hd-nav">
+        <button class="hd-nav-btn" id="btn-prev" onclick="navigateCase(-1)" title="Cas précédent">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <button class="hd-nav-btn" id="btn-next-case" onclick="navigateCase(1)" title="Cas suivant">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <!-- GRID -->
+    <div id="grid-view">
+      <div class="grid-toolbar" style="padding:16px 16px 0">
+        <div class="grid-info" id="grid-info"></div>
+        <div class="grid-actions">
+          <div class="icon-btn" id="btn-search" onclick="toggleSearch()" title="Rechercher">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+          </div>
+          <div class="icon-btn" id="btn-hide-done" onclick="toggleHideDone()" title="Masquer les terminés">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"/></svg>
+          </div>
+          <div class="icon-btn" onclick="showStats()" title="Statistiques">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+        </div>
+      </div>
+      <div class="cases-grid" id="cases-grid" style="padding:12px 16px 16px"></div>
+      <div id="empty-state" class="empty-state" style="display:none">
+        <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35" stroke-linecap="round"/></svg>
+        <p>Aucun cas ne correspond à votre recherche.</p>
+      </div>
+    </div>
+
+    <!-- DETAIL -->
+    <div id="detail-view">
+      <div class="detail-card fade-up">
+        <div class="detail-meta" id="detail-meta"></div>
+        <div class="detail-title" id="detail-title"></div>
+        <div class="detail-progress" id="detail-progress">
+          <div class="dp-bar" id="dp1"></div>
+          <div class="dp-bar" id="dp2"></div>
+          <div class="dp-bar" id="dp3"></div>
+        </div>
+      </div>
+      <div id="steps-wrapper"></div>
+    </div>
+
+    <!-- STATS -->
+    <div id="stats-view">
+      <div class="stats-title">Mes statistiques</div>
+      <div class="stats-hero" id="stats-hero"></div>
+      <div class="stats-section-label">Progression par système</div>
+      <div id="stats-cats"></div>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <div id="fab" onclick="openRandom()" title="Cas aléatoire">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+      <circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/>
+      <circle cx="9" cy="13" r=".8" fill="currentColor" stroke="none"/>
+      <circle cx="15" cy="13" r=".8" fill="currentColor" stroke="none"/>
+      <circle cx="12" cy="16" r=".8" fill="currentColor" stroke="none"/>
+    </svg>
+  </div>
+
+  <!-- ACTION BAR -->
+  <div id="action-bar">
+    <div class="action-bar-inner">
+      <button id="btn-info-next" class="btn-next" onclick="nextStep()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 13l-7 7-7-7m14-8l-7 7-7-7"/></svg>
+        Information suivante
+      </button>
+      <button id="btn-finish" class="btn-finish" style="display:none" onclick="finishCase()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        Cas suivant
+      </button>
+      <button class="btn-secondary" onclick="goBack()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        Accueil
+      </button>
+    </div>
+  </div>
+
+  <!-- USER MENU -->
+  <div id="user-menu">
+    <div class="um-user">
+      <div class="um-avatar" id="um-avatar">?</div>
+      <div>
+        <div class="um-name" id="um-name">—</div>
+        <div class="um-mail" id="um-mail">—</div>
+      </div>
+    </div>
+    <div class="um-item" onclick="showStats();toggleUserMenu()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+      Mes statistiques
+    </div>
+    <div class="um-item" onclick="hardReset();toggleUserMenu()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+      Réinitialiser ma progression
+    </div>
+    <div class="um-item danger" onclick="doLogout()">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Déconnexion
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ════════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════════
+const LS_DONE    = 'my_done_cases_a3';
+const LS_CUSTOM  = 'my_custom_cases_a3';
+const SS_USER    = 'cido_user';
+
+const CATS = ['Ortho','Neuro','Digestif','Uro-gynéco','Cardio-Vascu','Pneumo'];
+
+const THEMES = {
+  'Ortho':      { hex:'#9333ea', bg:'#f3f0fe', textColor:'#6b21a8', dot:'#9333ea', border:'#9333ea', image:'Ortho.png' },
+  'Neuro':      { hex:'#ea6c00', bg:'#fff4e6', textColor:'#9a3412', dot:'#ea6c00', border:'#ea6c00', image:'Neuro.png' },
+  'Digestif':   { hex:'#16a34a', bg:'#eaf7f0', textColor:'#14532d', dot:'#16a34a', border:'#16a34a', image:'Digestif.png' },
+  'Uro-gynéco': { hex:'#c2185b', bg:'#fce4ec', textColor:'#831843', dot:'#c2185b', border:'#c2185b', image:'reins.png' },
+  'Cardio-Vascu':{ hex:'#c62828', bg:'#fdecea', textColor:'#7f1d1d', dot:'#c62828', border:'#c62828', image:'Cardio.png' },
+  'Cardio-vascu':{ hex:'#c62828', bg:'#fdecea', textColor:'#7f1d1d', dot:'#c62828', border:'#c62828', image:'Cardio.png' },
+  'Pneumo':     { hex:'#0277bd', bg:'#e3f2fd', textColor:'#0c4a6e', dot:'#0277bd', border:'#0277bd', image:'Pneumo.png' },
+};
+
+// ── DATA ──────────────────────────────────────────────
+const defaultData = [
+  { id:1,  category:"Ortho",      tag:"Épaule",          title:"Jimmy, 38 ans, Espaces verts / Rugby",     steps:["Jimmy, 38 ans qui travaille aux entretiens des espaces verts de la ville et pratique le rugby 2 fois par semaine. Il se présente avec une douleur de l'épaule droite.","La douleur est présente depuis 2 jours, et s'est déclarée pendant un choc sur son épaule droite suite à un contact violent avec un autre joueur durant un match de rugby.","La douleur est sans évolution depuis. Les mouvements actifs sont tous douloureux mais restent possibles."] },
+  { id:2,  category:"Uro-gynéco", tag:"Lombaires",        title:"Malik, 52 ans, Maçon",                     steps:["Malik, 52 ans, maçon qui se présente à votre cabinet pour des douleurs lombaires latéralisées à droite depuis 1 semaine."," La douleur augmente (EVA de 3 à 7) et le patient décrit des coups de couteaux.","Il présente une hématurie depuis ce matin."] },
+  { id:3,  category:"Ortho",      tag:"Hanche",           title:"Marie-Anne, 55 ans, Douleur Hanche",       steps:["Marie-Anne, 55 ans qui vous consulte pour une douleur / raideur de la hanche droite.","La gène s'est installée progressivement sans réel facteur déclenchant. La marche est plus pénible qu'auparavant et une douleur du genou y est associée depuis peu.","Vous consultez les antécédents médicaux de votre patiente: fracture du col du fémur (droit) il y a 6 ans."] },
+  { id:4,  category:"Uro-gynéco", tag:"Lombaires",        title:"Sarah, 32 ans, lombalgie",                 steps:["Sara, 32 ans qui se présente à votre cabinet pour des douleurs lombaires depuis 1 semaine. Elle en est à 16 semaines d aménorrhées.","La douleur augmente (EVA 2 à 6) ; pas d'irradiation dans le membre inférieur.","Elle vous parle de maux de tête depuis 48h, associés à des bourdonnements d'oreilles."] },
+  { id:5,  category:"Ortho",      tag:"Poignet",          title:"Femme 28 ans, Trail Pro",                  steps:["Femme de 28 ans, sportive professionnelle (trail), qui se présente au cabinet pour une douleur au niveau du poignet droit, plutôt sur le bord radial.","La douleur est présente depuis 3 semaines. Elle a trébuché lors d'une sortie d'entrainement alors qu'elle était lancée dans une descente. Elle a tout juste eu le temps de se rattraper avec les mains en avant.","Une radio du poignet a été passée aux urgences le lendemain de la chute : RAS. Cependant la douleur ne se calme pas, les mouvements du pouce sont douloureux et elle peine à serrer le poing."] },
+  { id:6,  category:"Digestif",   tag:"Thorax",           title:"Femme 54 ans, Buraliste",                  steps:["Patiente de 54 ans, buraliste, qui se présente à votre cabinet pour une douleur sous costale droite depuis 1 semaine.","Il n y a pas de facteur traumatique ,mais la douleur augmente et a tendance à être transfixiante.","Depuis 48, des nausées sont présentes et la respiration augmente la douleur.."] },
+  { id:7,  category:"Ortho",      tag:"Lombaires",        title:"Homme 53 ans, Lombalgie suspecte",         steps:["Un homme de 53 ans se présente pour une lombalgie basse. II signale une « fragilité » de cette zone depuis de nombreuses années qui lui vaut un suivi ostéopathique régulier. Mais cette fois, la douleur lui semble différente et plus intense","La douleur est présente depuis 4 jours : il a manqué une marche d'un trottoir, sans tomber mais a ressenti un impact dans toute la jambe droite jusqu'au bassin.","Il a eu un cancer du rectum il y a 2 ans (radiothérapie, stomie, chimiothérapie)"] },
+  { id:8,  category:"Digestif",   tag:"Abdomen",          title:"Roger, 73 ans, Architecte, Douleur épigastrique", steps:["Roger, 73 ans, architecte, vient vous voir pour une douleur épigastrique, depuis 2 jours avec de la fièvre.","Pas de facteurs déclenchant notable mais il remarque un changement dans ses selles. La douleur est transfixiante.","Vous remarquez une légère teinte jaune dans le blanc de ses yeux et au moment de s'assoir sur la table, vous remarquez que la partie supérieure de son abdomen est gonflée."] },
+  { id:9,  category:"Ortho",      tag:"Cervicales",       title:"Lucie, 32 ans, Trapézalgie",               steps:["Lucie, 32 ans, consulte à votre cabinet pour des douleurs type trapezalgie droite qui diffusent parfois au niveau du deltoïde jusqu'au niveau du coude. Les douleurs sont présentes par intermittence depuis quelques semaines.","Vous apprenez qu'elle est tombée sur la tête lors d'un entrainement de rock acrobatique il y a plus ou moins deux mois. Dans la vie elle est auxiliaire de puériculture dans une crèche.","Elle signale qu'elle a plus de mal à porter les enfants depuis quelques temps, ce qu'elle associe à la douleur dans le bras. D'ailleurs, elle a presque une sensation d'engourdissement du bras si elle porte trop longtemps."] },
+  { id:10, category:"Digestif",   tag:"Lombaires",        title:"Sylvain, 30 ans, Enseignant, Coureur",     steps:["Sylvain, 30 ans, enseignant et coureur à pied, 1m80 pour 80Kg, se présente pour une lombalgie présente depuis 2 jours, d'apparition brutale.","Il se sent très fatigué et a de la fièvre depuis 2 jours. Le patient est agité, avec une douleur très intense.","Il décrit une pollakiurie concomitante avec des urines malodorantes."] },
+  { id:11, category:"Ortho",      tag:"Épaule",           title:"Homme 42 ans, Plâtrier Peintre",           steps:["Homme de 42 ans, plâtrier peintre, vous consulte pour une douleur de l'épaule gauche depuis 2 jours.","Il travaille actuellement sur un gros chantier avec beaucoup de stress car celui-ci doit être terminé dans 10 jours. II signale qu'il est allé plus souvent à la musculation ces dernières semaines pour évacuer et penser à autre chose.","Il n'y a pas de craquement au niveau de l'épaule, les mouvements actifs sont tous douloureux mais restent possibles. Pas d'antécédents sur la zone"] },
+  { id:12, category:"Digestif",   tag:"Abdomen",          title:"Homme 25 ans, Footballeur",                steps:["Un homme de 25 ans, footballeur, vient vous voir pour une douleur diffuse au niveau de l'abdomen mais plus accentuée dans la FID depuis hier.","Depuis ce matin, la douleur s'aggrave à chaque dos d'âne en voiture.","Vous remarquez qu'il a une position antalgique en flexion de tronc ; il se sent fiévreux."] },
+  { id:13, category:"Ortho",      tag:"Épaule",           title:"Lucas, 25 ans, Vététiste",                 steps:["Lucas, 25 ans, se présente le lendemain d'une chute à VTT (par dessus le guidon. Choc direct sur l'épaule gauche qui est douloureuse aujourd'hui.","Il pratique le VTT en compétition. Il fait beaucoup de renforcement musculaire sur les épaules car il a des antécédents de luxations acromio-claviculaires bilat.","La douleur semble augmenter depuis hier, il a pu dormir à peu près facilement après avoir pris un antalgique. Mais il n'a pas pu partir à l'entrainement ce matin car sent qu'il a du mal à tenir le guidon."] },
+  { id:14, category:"Cardio-vascu",tag:"Membre inf",      title:"Germaine, 76 ans, Retraitée",              steps:["Germaine, 76 ans, retraitée gérante de bar tabac. Douleur ressentie dans le membre inférieur droit, d'apparition progressive depuis 2 jours","Elle parle d'une sensation de contracture dans le mollet alors qu'elle n'a pas fait d'activité sportive ni d'effort particulier.","Aucun signe neuro sensitivomoteur dans le membre inférieur."] },
+  { id:15, category:"Ortho",      tag:"Main",             title:"Cathy, 37 ans, Couturière",                steps:["Cathy, 37 ans, anciennement RH mais couturière indépendante depuis 2 ans, qui se présente pour des douleurs de la main droite qui handicapent son quotidien.","Les douleurs sont présentent depuis quelques semaines. Depuis peu, elle ressent également un engourdissement dans les doigts.","Vous suivez cette patiente depuis plusieurs années pour des cervicalgies chroniques. L'ensemble empire depuis quelques jours, et la réveille même la nuit."] },
+  { id:16, category:"Ortho",      tag:"Aine/Hanche",      title:"Hugo, 23 ans, Étudiant STAPS",             steps:["Hugo, 23 ans, étudiant en STAPS, pratique le handball 3 fois par semaines. Il vous consulte pour une douleur située partie basse de la fosse iliaque droite / racine de la cuisse droite.","Ce jeune homme vient d'avoir le feu vert pour reprendre le sport après une fracture du 2ème métacarpien de la main gauche.","La douleur est majorée par la flexion de la hanche et pas toujours calmée par le repos."] },
+  { id:17, category:"Pneumo",     tag:"Thorax",           title:"Cindy, 34 ans, Chute escaliers",           steps:["Cindy, 34 ans, enceinte de 4 mois. Elle a fait une chute dans les escaliers le matin même sur le côté gauche et se plaint de difficultés respiratoire depuis la chute.","Elle vous montre un hématome sur la ligne medio axillaire gauche environ K6 K7 et signale que cette zone est douloureuse quand elle se palpe.","A l'observation de la ventilation on remarque une diminution importante de l'amplitude de mouvement de la partie gauche du thorax."] },
+  { id:18, category:"Neuro",      tag:"Coude",            title:"Félix, 24 ans, Douleur du coude droit",    steps:["Félix, 24 ans, postier et joueur de badminton régulier. Se présente pour une douleur au niveau du coude droit.","Patient droitier. Pratique depuis l'âge de 7 ans à raison de minimum 5 fois par semaine. Parle de fourmillements dans les doigts (1, 2 et 3) quasiment à chaque fin d'entrainement.","Il a l'impression d'avoir de plus en plus de mal à tenir sa raquette."] },
+  { id:19, category:"Ortho",      tag:"Genou",            title:"Homme 48 ans, Marin Pêcheur",              steps:["Homme de 48 ans, Marin pêcheur se présente pour une gonalgie gauche depuis sa derniere sortie en mer","Il signale que la mer était très agitée ce qui lui a valut plusieurs chute sur le pont.","Il s'est rendu compte de sa douleur à la fin de la journée après avoir passé 2h à genou à trier les poissons péchés du jour."] },
+  { id:20, category:"Ortho",      tag:"Lombaires",        title:"Homme 42 ans, Comptable",                  steps:["Homme de 42 ans, comptable, qui pratique la course à pied et la marche nordique. Il se présente pour une lombalgie basse en barre.","Ce n'est pas la première fois qu'il la ressent (récurrent depuis des années), n'a jamais vraiment consulté pour cela. Il signale que cela évolue parfois vers une légère douleur dans la fesse gauche.","Dans ses antécédents, vous apprenez qu'il a eu un accident de voiture à l'âge de 20 ans (plusieurs tonneaux) et il s'interroge sur le fait que cela pourrait être en lien avec la première fois qu'il a eu mal"] },
+  { id:21, category:"Uro-gynéco", tag:"Abdomen",          title:"Faustine, 14 ans, Douleur FID",            steps:["Faustine, 14 ans, présente une douleur de la fosse iliaque droite depuis 10 jours.","Elle a des nausées, des vomissements et une légère fièvre depuis 2 jours.","Pas d'antécédents dans la zone. Elle est réglée depuis l'âge de 11 ans. Elle se rend compte qu'elle n'a pas eu ses règles depuis 2 mois."] },
+  { id:22, category:"Ortho",      tag:"Cervicales",       title:"Joséphine, 80 ans, Douleur cervicale",     steps:["Joséphine, 80 ans, qui vous consulte pour une douleur partant de la région cervicale droite et diffusant jusqu'au moignon de l'épaule droite.","Elle a déjà consulté son médecin pour ses douleurs il y a 15 jours. Il lui a prescrit du Ketoprofene et du Co-doliprane. Cela a été efficace pendant la durée de la prise mais les douleurs reviennent petit à petit.","Elle décrit une perte d'amplitude en flexion de l'épaule et une douleur lorsqu'elle agrafe son soutien gorge."] },
+  { id:23, category:"Ortho",      tag:"Coude",            title:"Manon, 5 ans, Douleur du coude",           steps:["Manon, 5 ans vous est emmenée en catastrophe par ses grands-parents qui la gardent pour le week-end. Elle semble avoir mal au coude.","Elle jouait dehors avec les voisins et depuis elle ne peux plus bouger le bras et pleure.","À l'observation vous notez une position antalgique, bras au corps coude à 90°."] },
+  { id:24, category:"Ortho",      tag:"Épaule",           title:"Tatiana, 22 ans, Étudiante",               steps:["Tatiana, 22 ans, étudiante en droit et travaille 15h par semaine en préparation de commande dans la grande distribution. Elle vous consulte pour une douleur très générale au niveau de l'épaule gauche","Elle ne présente pas de fourmillements ni de perte de force dans le membre supérieur, mais elle se sent raide d'une manière générale au niveau des mouvements de l'épaule ainsi qu'au niveau des mouvements du levier cervical. Pas de facteurs déclenchants connus.","La douleur l'empêche de porter des charges au travail, a tendance à la réveiller la nuit depuis quelques jours."] },
+  { id:25, category:"Ortho",      tag:"Pied",             title:"Malik 28 ans, Danseur Pro",                steps:["Malik, 28 ans, danseur classique professionnel. Il vous parle d'une douleur sous la voute plantaire depuis 5 jours.","Il prépare un spectacle en ce moment (beaucoup d'heures supplémentaires), continue de danser malgré la douleur, ce qu'il paye souvent le soir (du mal à poser le pied au sol une fois qu'il s'est reposé)","Il n'est pas tombé, n'a pas fait de faux mouvements ou de torsion au niveau du pied. Pas d'antécédents sur la zone."] },
+  { id:26, category:"Ortho",      tag:"Coude",            title:"Marco, 17 ans, Mécanicien",                steps:["Marco, 17 ans, apprenti mécanicien dans un garage automobile. Il arrive à votre cabinet en se plaignant d'une douleur au niveau du coude quotée à 7/10 (E.V.A)","La douleur est plus intense dans la partie externe du coude et diffuse dans l'avant bras parfois jusque dans la main. Il ne se souvient pas avoir eu un choc.","Il vous explique qu'un des garagistes est en arrêt alors qu'ils sont en pleine période de changements de pneus (arrivée de l'hiver). Il fait beaucoup de gestes répétitifs et est très sollicité"] },
+  { id:27, category:"Ortho",      tag:"Poignet",          title:"Edith, 43 ans, VTT",                       steps:["Edith, 43 ans, très sportive depuis toujours (sport co, padel, renforcement musculaire). Elle s'est récemment mise au vtt qu'elle pratique tous les 2 jours (dans l'objectif de participer à une compétition amateur longue distance dans 2 mois). Elle vous parle d'une douleur dans le poignet droit.","Il n'y a pas eu de chute ou de choc direct. Elle signale que cela peut être associé à des fourmillements dans l'ensemble de la main et que la douleur diffuse dans l'avant bras à type de crampes.","La gène augmente depuis 1 semaine, elle a même eu du mal a terminer ses dernières sorties. Elle a dû faire des pauses et essayer de s'étirer car elle avait du mal à tenir le guidon"] },
+  { id:28, category:"Ortho",      tag:"Lombaires",        title:"Homme 57 ans, Chauffeur Livreur",          steps:["Homme de 57 ans, chauffeur livreur. Il se présente pour une lombalgie basse présente depuis 3 semaines et accompagnée d'une sensation de fatigue importante","La lombalgie a empiré depuis 3 jours ce qui l'amène à vous consulter aujourd'hui. Elle est apparue sans facteur déclenchant préci.","II vous parle d'une modification récente de son transit (coliques se terminant souvent par des diarrhées) alors qu'il n'a rien changé de son alimentation."] },
+  { id:29, category:"Ortho",      tag:"Genou",            title:"Lynda, 31 ans, Prof d'EPS",                steps:["Lynda, 31 ans, professeur de gym en collège. Revient de congé maternité. Elle pratique le tennis de table 3 fois par semaine depuis l'adolescence. Elle se présente pour une gonalgie gauche (partie latérale).","Les douleurs sont présentes depuis 2 semaines et la reprise de l'activité après un temps d'arrêt (fin de grossesse / accouchement/post partum immédiat). Elle a parfois l'impression que son genou se bloque.","Elle signale un antécédent de chirurgie sur le genou droit (rupture LCA) il y a 5 ans. Elle n'est pas tombée mais a eu plusieurs petits traumatismes depuis se reprise qu'elle décrit comme « des mauvais appuis ». Visuellement le genou pourrait être un peu gonflé."] },
+  { id:30, category:"Ortho",      tag:"Cervicales",       title:"Femme 46 ans, Professeur de Yoga",         steps:["Femme de 46 ans, professeur de YOGA. Se présente pour cervicalgie et engourdissements dans la main droite.","Depuis 10 jours après démonstration d'un exercice en équilibre sur les mains.","La douleur est stable depuis son apparition."] },
+  { id:31, category:"Ortho",      tag:"Cheville",         title:"Kylian, 24 ans, Marathonien",              steps:["Kylian, 24 ans, qui présente une douleur du mollet droit.","Il présente une impotence fonctionnelle. La douleur est apparue lors d'une course. Il a entendu un « claquement ».","La douleur est vive et empêche la propulsion. La douleur est localisée à l'arrière de la cheville."] },
+  { id:32, category:"Ortho",      tag:"Lombaires",        title:"Viviane, 54 ans, Lombalgie",               steps:["Viviane, 54 ans, présente des douleurs lombaires droites depuis 3 semaines avec irradiations postérieures tronquées au genou droit.","Pas de traumatisme, douleurs inconstantes. Sensation de paresthésies dans le pied droit et sensation de froid également dans le même pied et derrière le mollet.","Changement de semelles dans la même période (1 semaine avant l'apparition des douleurs) pour cause de pieds creux."] },
+  { id:33, category:"Neuro",      tag:"Tête",             title:"Pierre, 82 ans, Vertiges",                 steps:["Pierre, 82 ans - Ancien ouvrier en usine, se présente pour des sensations vertigineuses, perte d'équilibre à la marche. Ceci présent depuis quelques semaines.","Il se plaint d'acouphènes depuis des années, n'est pas appareillé et a remarqué une baisse d'audition franche du coté droit récemment.","Il signale une cervicalgie avec perte d'amplitude dans les mouvements en rotation."] },
+  { id:34, category:"Digestif",   tag:"Abdomen",          title:"Noah, 12 ans, Douleur abdominale",         steps:["Noah, 12 ans. Il se plaint d'une douleur intense au niveau du bas ventre depuis 4 jours et en augmentation constante","Il pratique le football et n'a pas pu finir son entrainement cet après-midi à cause de la douleur.","Il se sent nauséeux et un peu fiévreux."] },
+  { id:35, category:"Cardio-Vascu",tag:"Thorax",          title:"Marc, 62 ans, Douleur thoracique",         steps:["Marc, 62 ans, se présente pour une douleur constrictive en barre au niveau du thorax.","Il décrit la douleur comme un « étau » apparue suite à un effort physique (montée de plusieurs étages) et qui irradie vers la mâchoire et le bras gauche.","Il présente également des sueurs froides et un essoufflement. Dans ses antécédents, on note un tabagisme actif et de l'hypertension."] },
+  { id:36, category:"Cardio-Vascu",tag:"Mollet",          title:"Sophie, 45 ans, Douleur au mollet",        steps:["Sophie, 45 ans, se plaint d'une douleur unilatérale au mollet droit, apparue progressivement depuis 24h.","Elle rentre d'un long voyage en avion (12h de vol). Le mollet est légèrement gonflé, chaud et plus rouge par rapport au côté gauche.","La douleur est exacerbée à la palpation profonde et à la dorsiflexion de la cheville (Signe de Homans positif)."] },
+  { id:37, category:"Cardio-Vascu",tag:"Membre Inférieur",title:"Bernard, 70 ans, Crampes à la marche",     steps:["Bernard, 70 ans, consulte pour des douleurs à type de crampes dans les deux mollets survenant systématiquement à la marche.","La douleur l'oblige à s'arrêter au bout de 200 mètres (claudication intermittente). La gêne cède systématiquement et rapidement au repos, en quelques minutes.","À l'examen clinique de la zone, vous constatez une diminution franche des pouls pédieux, ainsi qu'une peau plutôt froide et dépilée sur les deux jambes."] },
+  { id:38, category:"Cardio-Vascu",tag:"Lombaires/Abdomen",title:"Alain, 68 ans, Douleur transfixiante",   steps:["Alain, 68 ans, ancien fumeur, se plaint d'une douleur lombaire basse irradiant vers l'abdomen.","La douleur est apparue de manière très brutale. Elle est décrite comme intense, profonde, « déchirante », et ne cède dans aucune position.","À la palpation abdominale prudente, vous percevez une masse battante et expansive au-dessus de l'ombilic."] },
+  { id:39, category:"Cardio-Vascu",tag:"Général",         title:"Monique, 75 ans, Dyspnée croissante",      steps:["Monique, 75 ans, suivie pour douleurs lombaires associées à de l'arthrose. Elle signale aujourd'hui une fatigue très importante et un essoufflement anormal au moindre effort.","Elle vous explique avoir du mal à dormir complètement allongée et doit utiliser 3 oreillers depuis quelques nuits pour respirer correctement.","Lors de l'examen, vous remarquez la présence d'œdèmes bilatéraux au niveau de ses chevilles, qui sont mous et gardent le godet."] },
+  { id:40, category:"Ortho", tag:"Cervicales", title:"Zohra, 78 ans, Retraitée", steps:["Zohra, 78 ans, retraitée, vit seule ; elle est petite et mince (1,55 m, 45 kg). Elle consulte pour une douleur de la nuque, haute et médiane, depuis 5 jours.", "Il y a 5 jours, elle a raté une marche et s'est cogné le front contre le mur, sans perte de connaissance ; elle n'a pas consulté. Depuis, elle tourne difficilement la tête et se tient la tête avec les mains pour passer de couché à assis.", "Elle est traitée depuis 6 ans pour une ostéoporose et prend un anticoagulant pour une fibrillation auriculaire. Depuis la chute, elle ressent des fourmillements fugaces dans les deux mains."] },
+  { id:41, category:"Ortho", tag:"Cervicales", title:"Ousmane, 62 ans, Menuisier", steps:["Ousmane, 62 ans, menuisier, en surpoids et diabétique de type 2. Il consulte pour une raideur de la nuque et un engourdissement des deux mains depuis 4 mois.", "Les troubles se sont installés progressivement, sans traumatisme. Il fait tomber ses outils et a du mal à boutonner sa chemise ; son médecin a évoqué un canal carpien.", "Il décrit une décharge électrique dans le dos et les jambes quand il baisse la tête pour lire. Sa femme trouve qu'il marche « comme sur un bateau » depuis quelques semaines."] },
+  { id:42, category:"Ortho", tag:"Cervicales", title:"Claire, 41 ans, Assistante de direction", steps:["Claire, 41 ans, assistante de direction, pratique le yoga deux fois par semaine. Elle consulte pour une douleur cervicale droite qui descend jusqu'au pouce depuis 3 semaines.", "La douleur est apparue au lendemain d'un déménagement. Elle augmente quand elle regarde en haut à droite et en fin de journée sur écran ; la nuit, elle trouve une position qui la soulage.", "Elle a été traitée il y a 8 ans pour un cancer du sein ; son dernier bilan de surveillance, il y a 2 mois, était normal. Elle n'a pas perdu de poids et ne décrit ni faiblesse ni maladresse de la main."] },
+  { id:43, category:"Ortho", tag:"Thorax", title:"Gérard, 71 ans, Agriculteur retraité", steps:["Gérard, 71 ans, agriculteur retraité, grand et maigre, suivi pour une BPCO. Il consulte pour une douleur dorsale basse, en ceinture, depuis 10 jours.", "La douleur est apparue brutalement en soulevant un sac de terreau de 20 kg. Elle augmente à la toux, à l'inspiration profonde et en station debout prolongée ; elle diminue allongé.", "Il prend de la cortisone par cures répétées depuis 5 ans pour sa BPCO. Son épouse trouve qu'il « se tasse » : il a perdu 4 cm depuis ses 60 ans."] },
+  { id:44, category:"Ortho", tag:"Thorax", title:"Maïwenn, 24 ans, Nageuse", steps:["Maïwenn, 24 ans, étudiante en STAPS et nageuse en compétition (crawl, 5 séances par semaine), longiligne avec des épaules tombantes. Elle consulte pour des fourmillements des 4e et 5e doigts droits depuis 2 mois.", "Les fourmillements apparaissent en fin d'entraînement et quand elle se coiffe ou étend le linge, avec une lourdeur de tout le bras. Ils disparaissent en quelques minutes bras le long du corps ; elle n'a pas mal au cou.", "Après les séances intenses, sa main droite devient pâle et froide pendant quelques minutes. Elle n'a jamais eu de gonflement ni de coloration violacée du bras."] },
+  { id:45, category:"Ortho", tag:"Thorax", title:"Patrick, 56 ans, Chauffeur routier", steps:["Patrick, 56 ans, chauffeur routier, IMC à 32, hypertendu traité. Il consulte pour une douleur entre les omoplates, à gauche, depuis 10 jours.", "La douleur est apparue en changeant une roue de son camion. Elle augmente en tournant le tronc, à l'inspiration profonde et en position assise prolongée au volant.", "Il fume un paquet par jour et son père a fait un infarctus à 60 ans. La douleur n'apparaît pas à l'effort (marche rapide, escaliers) et ne s'accompagne ni d'essoufflement, ni de sueurs, ni d'irradiation au bras ou à la mâchoire."] },
+  { id:46, category:"Ortho", tag:"Lombaires", title:"Karim, 44 ans, Magasinier", steps:["Karim, 44 ans, magasinier, en surpoids. Il consulte pour une lombosciatique droite qui descend jusqu'au pied depuis 3 semaines.", "La douleur a débuté en soulevant un carton ; elle augmente à la toux et en position assise. Son médecin lui a prescrit du tramadol, qui le soulage en partie.", "Depuis hier, la douleur s'étend aussi à la jambe gauche. Il a « du mal à démarrer » pour uriner et trouve ses fesses et l'intérieur de ses cuisses « comme cartonnés » ; il met cela sur le compte du médicament."] },
+  { id:47, category:"Ortho", tag:"Lombaires", title:"Sandrine, 48 ans, Aide-soignante", steps:["Sandrine, 48 ans, aide-soignante en EHPAD, mère de trois enfants. Elle consulte pour une lombalgie basse bilatérale qui dure depuis 10 semaines.", "La douleur a débuté en relevant seule un résident. Elle est en arrêt de travail depuis 6 semaines ; la douleur varie selon les activités et elle évite désormais de se pencher et de porter ses courses.", "Une IRM a montré « une hernie discale et de l'arthrose » : elle est persuadée que son dos est « abîmé » et qu'elle finira en fauteuil. Elle dort mal, redoute la reprise car l'équipe est en sous-effectif et a perdu 2 kg parce qu'elle « n'a plus d'appétit »."] },
+  { id:48, category:"Ortho", tag:"Lombaires", title:"Sione, 20 ans, Rugbyman", steps:["Sione, 20 ans, étudiant et talonneur en club de rugby, très musclé (1,78 m, 98 kg). Il consulte pour une douleur lombaire basse et centrale depuis 2 mois.", "La douleur est apparue sans traumatisme précis pendant la préparation physique d'été. Elle augmente en poussée de mêlée, en extension du tronc et au soulevé de terre, et diminue au repos.", "La douleur irradie parfois dans les deux fesses et l'arrière des cuisses, sans dépasser le genou. Il trouve ses ischio-jambiers « de plus en plus raides » malgré les étirements."] },
+  { id:49, category:"Ortho", tag:"Épaule", title:"Mehdi, 35 ans, Électricien", steps:["Mehdi, 35 ans, électricien, sportif, épileptique traité. Il consulte pour une douleur de l'épaule droite depuis 3 jours.", "Il s'est réveillé un matin avec cette douleur, sans souvenir de traumatisme. Il garde le bras collé au corps et n'arrive plus à se laver les cheveux ni à mettre la main dans sa poche arrière.", "Sa compagne raconte qu'il a fait une crise convulsive la nuit précédant la douleur. Le bras reste en rotation interne et il ne peut pas le tourner vers l'extérieur, même quand on l'aide doucement."] },
+  { id:50, category:"Ortho", tag:"Épaule", title:"Teodor, 63 ans, Plaquiste", steps:["Teodor, 63 ans, plaquiste, hypertendu, ancien fumeur. Il consulte pour une douleur de l'épaule gauche depuis 6 semaines, qui le réveille la nuit.", "La douleur a commencé après une chute dans un escalier où il s'est rattrapé bras tendu. Depuis, il peine à poser ses plaques au plafond et la douleur irradie vers la face externe du bras.", "La douleur n'apparaît ni à la marche rapide ni en montant les escaliers, sans essoufflement ni sueurs. Il n'arrive plus à lever seul le bras au-dessus de l'épaule, alors que son épouse peut le lui lever entièrement."] },
+  { id:51, category:"Ortho", tag:"Épaule", title:"Nadia, 34 ans, Handballeuse", steps:["Nadia, 34 ans, professeure des écoles et handballeuse en club (arrière). Elle consulte pour une douleur de l'épaule droite depuis 2 mois.", "La douleur est apparue progressivement depuis la reprise de la saison. Elle se déclenche quand elle lève le bras entre l'horizontale et la verticale, au tir et en écrivant au tableau, et la réveille si elle dort sur ce côté.", "Elle a eu des coliques hépatiques sur calculs il y a 3 ans, non opérées. La douleur actuelle n'a aucun lien avec les repas et elle n'a eu ni fièvre, ni nausées, ni jaunisse."] },
+  { id:52, category:"Ortho", tag:"Coude", title:"Thierry, 58 ans, Carreleur", steps:["Thierry, 58 ans, carreleur, en surpoids, diabétique de type 2. Il consulte pour une douleur et un gonflement à l'arrière du coude droit depuis 5 jours.", "Il travaille souvent appuyé sur les coudes ; une boule souple était déjà apparue il y a quelques mois sans douleur. Depuis 5 jours, elle est devenue douloureuse et a augmenté de volume.", "Il s'était fait une petite écorchure à cet endroit sur un chantier la semaine dernière. La peau est rouge et chaude, la rougeur s'étend vers l'avant-bras, et il a eu des frissons hier soir."] },
+  { id:53, category:"Ortho", tag:"Coude", title:"Mei-Ling, 47 ans, Comptable", steps:["Mei-Ling, 47 ans, comptable, pratique le roller le week-end. Elle consulte pour une douleur du coude gauche depuis 4 jours.", "Elle est tombée en arrière en roller et s'est rattrapée main tendue. Elle a pu rentrer chez elle, mais la douleur augmente quand elle tourne une clé ou une poignée de porte.", "Le coude a gonflé sur sa face externe dès le soir de la chute. Elle n'arrive plus à tendre complètement le bras et ressent une douleur vive quand elle appuie juste sous le pli du coude, côté externe."] },
+  { id:54, category:"Ortho", tag:"Coude", title:"Julien, 39 ans, Développeur informatique", steps:["Julien, 39 ans, développeur informatique, joue au padel trois fois par semaine. Il consulte pour une douleur à la face externe du coude droit depuis 6 semaines.", "La douleur est apparue après un tournoi d'un week-end. Elle augmente quand il serre la raquette, porte un pack d'eau bras tendu ou utilise longtemps la souris.", "Il a parfois mal à la nuque en fin de journée, mais la douleur du coude ne descend pas dans l'avant-bras et il n'a ni fourmillements ni faiblesse des doigts. Il a reçu une infiltration au coude il y a 2 mois, avec un soulagement de 3 semaines."] },
+  { id:55, category:"Ortho", tag:"Poignet", title:"Théo, 22 ans, Étudiant skateur", steps:["Théo, 22 ans, étudiant en architecture, fait du skateboard. Il consulte pour une douleur du poignet droit depuis 10 jours.", "Il est tombé en arrière en skate, la main en hyperextension. Il pensait à une « foulure », mais la douleur persiste quand il s'appuie sur la main et quand il dessine longtemps.", "Il n'a pas eu de radiographie. La douleur est maximale au creux situé à la base du pouce, côté dos de la main, et augmente quand il pousse sur le pouce dans l'axe."] },
+  { id:56, category:"Ortho", tag:"Main", title:"Amandine, 31 ans, Enceinte de 7 mois", steps:["Amandine, 31 ans, vendeuse, enceinte de 7 mois de son premier enfant. Elle consulte pour des fourmillements dans les deux mains depuis 3 semaines.", "Les fourmillements concernent surtout le pouce, l'index et le majeur. Ils la réveillent la nuit, et elle secoue les mains pour les faire passer ; elle a du mal à tenir son téléphone longtemps.", "Ses mains sont gonflées surtout le matin. Sa tension était normale à la consultation de la sage-femme il y a une semaine, et elle n'a ni maux de tête, ni troubles visuels, ni douleur sous les côtes."] },
+  { id:57, category:"Ortho", tag:"Poignet", title:"Laurent, 45 ans, Cycliste", steps:["Laurent, 45 ans, commercial, pratique le cyclisme sur route (300 km par semaine). Il consulte pour un engourdissement du petit doigt et de l'annulaire gauches depuis 2 mois.", "Les symptômes ont commencé après une cyclosportive de 180 km et augmentent sur les longues sorties, mains en appui sur le cintre. Il n'a pas mal au cou ni au coude.", "Il a de plus en plus de mal à ouvrir un bocal et à boutonner sa veste. Sa femme a remarqué un creux entre le pouce et l'index sur le dos de la main gauche."] },
+  { id:58, category:"Ortho", tag:"Hanche", title:"Pauline, 26 ans, Marathonienne", steps:["Pauline, 26 ans, infirmière, prépare un marathon (70 km par semaine), très mince. Elle consulte pour une douleur de l'aine droite depuis 3 semaines.", "La douleur est apparue sans chute, au moment où elle a augmenté son kilométrage. Elle a d'abord été présente seulement en course, puis à la marche, et elle boite désormais en fin de journée.", "Elle n'a plus de règles depuis 8 mois et a perdu 5 kg depuis le début de sa préparation. La douleur la réveille la nuit et l'appui sur la jambe droite seule est très douloureux."] },
+  { id:59, category:"Ortho", tag:"Hanche", title:"Robert, 67 ans, Jardinier retraité", steps:["Robert, 67 ans, jardinier retraité, en surpoids, suivi pour des lombalgies anciennes. Il consulte pour une douleur de l'aine et de la face antérieure de la cuisse gauche depuis 6 mois.", "La douleur augmente à la marche prolongée et quand il se relève d'une chaise basse ; elle s'améliore au repos. Le matin, il met une dizaine de minutes à se « dérouiller ».", "Il a de plus en plus de mal à mettre ses chaussettes et à couper les ongles de son pied gauche. La douleur ne descend pas sous le genou, ne change pas à la toux et ne s'accompagne d'aucun fourmillement."] },
+  { id:60, category:"Ortho", tag:"Aine/Hanche", title:"Kévin, 29 ans, Footballeur", steps:["Kévin, 29 ans, chauffeur-livreur, joue au football en club (milieu de terrain). Il consulte pour une douleur à l'aine droite et au pubis depuis 5 semaines.", "La douleur est apparue progressivement depuis qu'il s'entraîne sur un terrain synthétique et qu'il travaille ses frappes en force. Elle se déclenche lors des frappes, des changements de direction et le matin au lever.", "Il ne voit aucune « boule » à l'aine quand il tousse et n'a ni brûlures urinaires ni fièvre. La douleur augmente quand il serre un ballon entre ses genoux."] },
+  { id:61, category:"Ortho", tag:"Genou", title:"Martine, 64 ans, Secrétaire médicale", steps:["Martine, 64 ans, secrétaire médicale, en surpoids, suivie pour une gonarthrose. Elle consulte pour une douleur du genou droit qui s'aggrave depuis 2 jours.", "Elle a reçu une infiltration dans ce genou il y a 5 jours pour soulager son arthrose. Depuis avant-hier, le genou est gonflé et elle n'arrive presque plus à poser le pied.", "Le genou est chaud et rouge, et la moindre mobilisation est très douloureuse. Elle a eu des frissons cette nuit et s'est mesuré 38,6 °C ce matin."] },
+  { id:62, category:"Ortho", tag:"Genou", title:"Antoine, 31 ans, Moniteur de ski", steps:["Antoine, 31 ans, moniteur de ski, sportif et musclé. Il consulte pour une douleur et une instabilité du genou gauche depuis 3 semaines.", "Il est tombé à ski, pied bloqué, le genou parti en dedans et en rotation ; il a entendu un « crac ». Il n'a pas pu continuer à skier et a marché avec des béquilles pendant une semaine.", "Le genou a gonflé en moins de 2 heures après la chute. Depuis, il a l'impression que le genou « se dérobe » quand il descend les escaliers ou change brusquement de direction."] },
+  { id:63, category:"Ortho", tag:"Genou", title:"Céline, 38 ans, Randonneuse", steps:["Céline, 38 ans, aide à domicile, en surpoids, pratique la randonnée en montagne. Elle consulte pour une douleur à l'avant du genou droit depuis 2 mois.", "La douleur est apparue après un séjour en montagne avec beaucoup de dénivelé. Elle augmente dans les descentes, les escaliers et quand elle reste assise longtemps au cinéma ou en voiture.", "Elle n'a jamais eu de blocage, de gonflement ni de dérobement du genou. Elle a changé de chaussures de randonnée le mois dernier et dit avoir les pieds plats."] },
+  { id:64, category:"Ortho", tag:"Cheville", title:"Christophe, 49 ans, Joueur de badminton", steps:["Christophe, 49 ans, cadre bancaire, joue au badminton en loisir. Il consulte pour une douleur à l'arrière de la cheville gauche depuis la veille.", "Pendant un match, en se fendant vers l'avant, il a ressenti comme un coup de pied à l'arrière de la cheville et s'est retourné, mais personne ne l'avait touché. Il peut marcher à plat, en boitant.", "Il prend depuis 10 jours un antibiotique (ciprofloxacine) pour une infection urinaire. Il n'arrive pas à se mettre sur la pointe du pied gauche."] },
+  { id:65, category:"Ortho", tag:"Pied", title:"Josiane, 72 ans, Retraitée", steps:["Josiane, 72 ans, retraitée, diabétique de type 2 depuis 15 ans, porte des lunettes à double foyer. Elle consulte pour une douleur du pied droit depuis 2 jours.", "Elle a raté le bord d'un trottoir et son pied s'est tordu vers l'intérieur. Elle a pu rentrer chez elle en boitant ; son fils lui a dit que c'était « une simple entorse ».", "Elle a beaucoup de mal à faire quatre pas sans aide et un hématome est apparu sur le bord externe du pied. Elle sent moins bien ses pieds depuis plusieurs années à cause de son diabète."] },
+  { id:66, category:"Ortho", tag:"Pied", title:"Isabelle, 44 ans, Serveuse", steps:["Isabelle, 44 ans, serveuse en brasserie, debout toute la journée. Elle consulte pour une douleur de l'avant-pied gauche depuis 4 mois.", "La douleur se situe entre le 3e et le 4e orteil, sous forme de brûlure ou de décharge électrique. Elle augmente avec ses chaussures de travail étroites et diminue quand elle se déchausse et se masse le pied.", "Elle ressent par moments un engourdissement des 3e et 4e orteils. Le pied n'est pas gonflé, elle n'a pas changé son activité récemment et la pression sur les métatarsiens eux-mêmes n'est pas douloureuse."] }
+];
+
+// ════════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════════
+let allCases = [];
+let doneCases = new Set();
+let selectedCats = new Set(CATS);
+let selectedTags = new Set();
+let hideDone = false;
+let showSearch = false;
+let currentCase = null;
+let currentStep = 0;
+let filteredList = []; // for navigation
+let currentUser = null; // { email, firstName, lastName, initials }
+
+// ════════════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════════════
+function parseEmail(email) {
+  const lower = email.toLowerCase().trim();
+  if (!lower.endsWith('@cido.fr')) return null;
+  const local = lower.replace('@cido.fr','');
+  const parts = local.split('.');
+  if (parts.length < 2) return null;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  return {
+    email: lower,
+    firstName: cap(parts[0]),
+    lastName: parts.slice(1).map(p => p.toUpperCase()).join(' '),
+    initials: (parts[0].charAt(0) + parts[parts.length-1].charAt(0)).toUpperCase()
+  };
+}
+
+function doLogin() {
+  const val = document.getElementById('login-email').value.trim();
+  const user = parseEmail(val);
+  if (!user) {
+    const inp = document.getElementById('login-email');
+    inp.classList.add('error');
+    document.getElementById('login-error').textContent = 'Adresse invalide. Format attendu : prenom.nom@cido.fr';
+    setTimeout(() => inp.classList.remove('error'), 400);
+    return;
+  }
+  sessionStorage.setItem(SS_USER, JSON.stringify(user));
+  currentUser = user;
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  initApp();
+}
+
+function doLogout() {
+  sessionStorage.removeItem(SS_USER);
+  location.reload();
+}
+
+// ════════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════════
+function initApp() {
+  // Load data
+  try {
+    const custom = JSON.parse(localStorage.getItem(LS_CUSTOM) || '[]');
+    allCases = [...defaultData, ...(Array.isArray(custom) ? custom : [])];
+    const saved = JSON.parse(localStorage.getItem(LS_DONE) || '[]');
+    doneCases = new Set(Array.isArray(saved) ? saved : []);
+  } catch(e) { allCases = [...defaultData]; doneCases = new Set(); }
+
+  // Personalize UI
+  const u = currentUser;
+  document.getElementById('wv-greeting').textContent = `Bonjour ${u.firstName} !`;
+  document.getElementById('header-username').textContent = `${u.firstName} ${u.lastName}`;
+  document.getElementById('header-avatar').textContent = u.initials;
+  document.getElementById('um-avatar').textContent = u.initials;
+  document.getElementById('um-name').textContent = `${u.firstName} ${u.lastName}`;
+  document.getElementById('um-mail').textContent = u.email;
+
+  renderWelcome();
+  renderCatChips();
+  renderTagChips();
+  renderGrid();
+}
+
+// ════════════════════════════════════════════════════
+//  WELCOME
+// ════════════════════════════════════════════════════
+function renderWelcome() {
+  const container = document.getElementById('wv-cats');
+  container.innerHTML = '';
+  const catCounts = {};
+  allCases.forEach(c => { catCounts[normCat(c.category)] = (catCounts[normCat(c.category)]||0)+1; });
+  const catDone = {};
+  allCases.filter(c => doneCases.has(c.id)).forEach(c => { catDone[normCat(c.category)] = (catDone[normCat(c.category)]||0)+1; });
+
+  CATS.forEach(cat => {
+    const theme = THEMES[cat];
+    const total = catCounts[cat] || 0;
+    const done = catDone[cat] || 0;
+    const active = selectedCats.has(cat);
+    const div = document.createElement('div');
+    div.className = 'wv-cat' + (active ? ' active' : '');
+    if (active) { div.style.borderColor = theme.hex; div.style.background = theme.bg; }
+    div.innerHTML = `
+      <div class="wv-cat-icon" style="background:${active ? theme.hex : theme.bg}">
+        <img src="${theme.image}" style="filter:${active ? 'brightness(0) invert(1)' : 'none'}" alt="${cat}">
+      </div>
+      <div class="wv-cat-info">
+        <div class="wv-cat-name">${cat}</div>
+        <div class="wv-cat-count">${done}/${total} cas</div>
+      </div>
+      <div class="wv-cat-check" style="${active ? 'background:'+theme.hex : ''}">
+        <svg fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>`;
+    div.onclick = () => {
+      if (selectedCats.has(cat)) selectedCats.delete(cat); else selectedCats.add(cat);
+      renderWelcome(); updateCtaText();
+    };
+    container.appendChild(div);
+  });
+  updateCtaText();
+}
+
+function updateCtaText() {
+  const n = selectedCats.size;
+  const el = document.getElementById('wv-cta-text');
+  if (n === 0) el.textContent = 'Sélectionnez au moins un système';
+  else if (n === CATS.length) el.textContent = 'Commencer (tous les systèmes)';
+  else el.textContent = `Commencer (${n} système${n>1?'s':''})`;
+}
+
+function startApp() {
+  if (selectedCats.size === 0) { showToast('Sélectionnez au moins un système.'); return; }
+  document.getElementById('welcome-view').classList.add('hidden');
+  renderGrid();
+}
+
+// ════════════════════════════════════════════════════
+//  FILTERS
+// ════════════════════════════════════════════════════
+function normCat(c) {
+  if (!c) return c;
+  if (c.toLowerCase() === 'cardio-vascu') return 'Cardio-Vascu';
+  return c;
+}
+
+function renderCatChips() {
+  const container = document.getElementById('cat-chips');
+  container.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  CATS.forEach(cat => {
+    const theme = THEMES[cat];
+    const active = selectedCats.has(cat);
+    const chip = document.createElement('div');
+    chip.className = 'chip' + (active ? ' active' : '');
+    chip.style.cssText = active ? `background:${theme.hex};border-color:${theme.hex}` : '';
+    chip.innerHTML = `
+      <div class="dot" style="background:${active ? 'rgba(255,255,255,.6)' : theme.dot}"></div>
+      <img src="${theme.image}" style="width:16px;height:16px;object-fit:contain;${active ? 'filter:brightness(0) invert(1)' : ''}" alt="">
+      ${cat}`;
+    chip.onclick = () => {
+      if (selectedCats.has(cat)) selectedCats.delete(cat); else selectedCats.add(cat);
+      renderCatChips(); renderGrid();
+    };
+    frag.appendChild(chip);
+  });
+  container.appendChild(frag);
+}
+
+function renderTagChips() {
+  const container = document.getElementById('zone-tags');
+  container.innerHTML = '';
+  const tags = [...new Set(allCases.map(c => c.tag))].sort();
+  tags.forEach(tag => {
+    const active = selectedTags.has(tag);
+    const chip = document.createElement('div');
+    chip.className = 'chip chip-tag' + (active ? ' active' : '');
+    chip.textContent = tag;
+    chip.onclick = () => {
+      if (selectedTags.has(tag)) selectedTags.delete(tag); else selectedTags.add(tag);
+      renderTagChips(); renderGrid();
+    };
+    container.appendChild(chip);
+  });
+}
+
+function toggleZoneTags() {
+  const area = document.getElementById('zone-tags');
+  const btn = document.getElementById('btn-zones');
+  area.classList.toggle('open');
+  btn.classList.toggle('open');
+}
+
+function toggleSearch() {
+  showSearch = !showSearch;
+  const wrap = document.getElementById('search-wrap');
+  const btn = document.getElementById('btn-search');
+  wrap.classList.toggle('visible', showSearch);
+  btn.classList.toggle('active', showSearch);
+  if (showSearch) document.getElementById('search-input').focus();
+  else { document.getElementById('search-input').value = ''; renderGrid(); }
+}
+
+function clearSearch() {
+  document.getElementById('search-input').value = '';
+  renderGrid();
+}
+
+function toggleHideDone() {
+  hideDone = !hideDone;
+  document.getElementById('btn-hide-done').classList.toggle('active', hideDone);
+  renderGrid();
+}
+
+// ════════════════════════════════════════════════════
+//  GRID
+// ════════════════════════════════════════════════════
+function getFiltered() {
+  const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+  return allCases.filter(c => {
+    if (!selectedCats.has(normCat(c.category))) return false;
+    if (selectedTags.size > 0 && !selectedTags.has(c.tag)) return false;
+    if (hideDone && doneCases.has(c.id)) return false;
+    if (q) {
+      return c.title.toLowerCase().includes(q) ||
+             c.tag.toLowerCase().includes(q) ||
+             (c.steps||[]).some(s => s.toLowerCase().includes(q));
+    }
+    return true;
+  });
+}
+
+function renderGrid() {
+  const list = getFiltered();
+  filteredList = list;
+  const container = document.getElementById('cases-grid');
+  const empty = document.getElementById('empty-state');
+  const info = document.getElementById('grid-info');
+
+  const total = allCases.filter(c => selectedCats.has(normCat(c.category))).length;
+  const doneCount = allCases.filter(c => selectedCats.has(normCat(c.category)) && doneCases.has(c.id)).length;
+  info.innerHTML = `<strong>${list.length}</strong> cas · <span style="color:var(--accent-mid)">${doneCount} terminés</span>`;
+
+  if (list.length === 0) {
+    container.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  container.innerHTML = list.map((c, i) => {
+    const theme = THEMES[normCat(c.category)] || THEMES['Ortho'];
+    const done = doneCases.has(c.id);
+    const isCustom = !defaultData.find(d => d.id === c.id);
+    const delay = Math.min(i * 0.03, 0.3);
+
+    return `<div class="case-card ${done?'done':''}" onclick="openCase(${c.id})" style="animation-delay:${delay}s">
+      <div class="card-top">
+        <div class="card-badges">
+          <span class="badge" style="background:${theme.bg};color:${theme.textColor}">
+            <span class="badge-icon" style="background:${theme.hex}">
+              <img src="${theme.image}" alt="${c.category}">
+            </span>
+            ${normCat(c.category)}
+          </span>
+          <span class="badge badge-tag">${c.tag}</span>
+          ${isCustom ? '<span class="badge badge-custom">CUSTOM</span>' : ''}
+        </div>
+        <div class="card-check ${done?'ticked':''}" style="${done?'background:'+theme.hex:''}" onclick="event.stopPropagation();toggleDone(${c.id})">
+          <svg fill="none" stroke="white" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+        </div>
+      </div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-preview">${c.steps[0]}</div>
+      <div class="card-footer">
+        ${done
+          ? `<div class="card-done-badge"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg> Terminé</div>`
+          : `<div class="card-cta" style="color:${theme.hex}">Ouvrir le dossier <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg></div>`
+        }
+        <span style="font-size:.68rem;color:var(--text-3);font-weight:500">#${c.id}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════
+//  CASE DETAIL
+// ════════════════════════════════════════════════════
+function openCase(id) {
+  currentCase = allCases.find(c => c.id === id);
+  if (!currentCase) return;
+  currentStep = 0;
+
+  // Switch views
+  document.getElementById('grid-view').style.display = 'none';
+  document.getElementById('stats-view').classList.remove('visible');
+  document.getElementById('detail-view').classList.add('visible');
+  document.getElementById('header-filters').style.display = 'none';
+  document.getElementById('header-detail').classList.add('visible');
+  document.getElementById('fab').classList.add('hidden');
+  document.getElementById('action-bar').classList.add('visible');
+  document.getElementById('btn-info-next').style.display = '';
+  document.getElementById('btn-finish').style.display = 'none';
+
+  // Navigation arrows
+  updateNavArrows();
+
+  // Header patient name
+  document.getElementById('hd-patient').textContent = currentCase.title;
+
+  // Detail card
+  const theme = THEMES[normCat(currentCase.category)] || THEMES['Ortho'];
+  const isCustom = !defaultData.find(d => d.id === currentCase.id);
+  document.getElementById('detail-meta').innerHTML = `
+    <span class="badge" style="background:${theme.bg};color:${theme.textColor}">
+      <span class="badge-icon" style="background:${theme.hex}"><img src="${theme.image}" alt="${currentCase.category}"></span>
+      ${normCat(currentCase.category)}
+    </span>
+    <span class="badge badge-tag">${currentCase.tag}</span>
+    <span class="badge" style="background:var(--surface2);color:var(--text-3)">#${currentCase.id}</span>
+    ${isCustom ? '<span class="badge badge-custom">CUSTOM</span>' : ''}`;
+  document.getElementById('detail-title').textContent = currentCase.title;
+  document.getElementById('steps-wrapper').innerHTML = '';
+  ['dp1','dp2','dp3'].forEach(id => document.getElementById(id).classList.remove('filled'));
+
+  nextStep();
+  document.getElementById('main').scrollTo(0,0);
+}
+
+function nextStep() {
+  if (currentStep >= 3) return;
+  const text = currentCase.steps[currentStep];
+  currentStep++;
+
+  const label = currentStep === 1 ? 'Information initiale' : `Information complémentaire ${currentStep-1}`;
+  const theme = THEMES[normCat(currentCase.category)] || THEMES['Ortho'];
+
+  const div = document.createElement('div');
+  div.className = 'step-block fade-up';
+  div.style.borderLeftColor = theme.hex;
+  div.innerHTML = `<div class="step-label">${label}</div><div class="step-text">${text}</div>`;
+  document.getElementById('steps-wrapper').appendChild(div);
+
+  document.getElementById(`dp${currentStep}`).classList.add('filled');
+
+  if (currentStep === 3) {
+    document.getElementById('btn-info-next').style.display = 'none';
+    document.getElementById('btn-finish').style.display = '';
+  } else if (currentStep > 1) {
+    setTimeout(() => { document.getElementById('main').scrollTo({ top: 9999, behavior: 'smooth' }); }, 120);
+  }
+}
+
+function finishCase() {
+  if (!doneCases.has(currentCase.id)) {
+    doneCases.add(currentCase.id);
+    localStorage.setItem(LS_DONE, JSON.stringify([...doneCases]));
+  }
+  // Go to next case if available
+  const idx = filteredList.findIndex(c => c.id === currentCase.id);
+  if (idx !== -1 && idx < filteredList.length - 1) {
+    openCase(filteredList[idx+1].id);
+  } else {
+    goBack();
+    showToast('Bravo ! Tous les cas visibles ont été parcourus.');
+  }
+}
+
+function goBack() {
+  if (currentCase && !doneCases.has(currentCase.id)) {
+    doneCases.add(currentCase.id);
+    localStorage.setItem(LS_DONE, JSON.stringify([...doneCases]));
+  }
+  currentCase = null;
+  document.getElementById('detail-view').classList.remove('visible');
+  document.getElementById('stats-view').classList.remove('visible');
+  document.getElementById('grid-view').style.display = '';
+  document.getElementById('header-filters').style.display = '';
+  document.getElementById('header-detail').classList.remove('visible');
+  document.getElementById('fab').classList.remove('hidden');
+  document.getElementById('action-bar').classList.remove('visible');
+  renderGrid();
+}
+
+function navigateCase(dir) {
+  if (!currentCase) return;
+  const idx = filteredList.findIndex(c => c.id === currentCase.id);
+  const next = filteredList[idx + dir];
+  if (next) openCase(next.id);
+}
+
+function updateNavArrows() {
+  const idx = filteredList.findIndex(c => c.id === currentCase.id);
+  document.getElementById('btn-prev').disabled = idx <= 0;
+  document.getElementById('btn-next-case').disabled = idx >= filteredList.length - 1;
+}
+
+function toggleDone(id) {
+  if (doneCases.has(id)) doneCases.delete(id); else doneCases.add(id);
+  localStorage.setItem(LS_DONE, JSON.stringify([...doneCases]));
+  renderGrid();
+}
+
+function openRandom() {
+  const list = getFiltered();
+  if (list.length === 0) { showToast('Aucun cas disponible avec ces filtres.'); return; }
+  openCase(list[Math.floor(Math.random() * list.length)].id);
+}
+
+// ════════════════════════════════════════════════════
+//  STATS
+// ════════════════════════════════════════════════════
+function showStats() {
+  document.getElementById('grid-view').style.display = 'none';
+  document.getElementById('detail-view').classList.remove('visible');
+  document.getElementById('action-bar').classList.remove('visible');
+  document.getElementById('fab').classList.add('hidden');
+  document.getElementById('header-filters').style.display = 'none';
+  document.getElementById('header-detail').classList.add('visible');
+  document.getElementById('hd-patient').textContent = 'Statistiques';
+  document.getElementById('btn-prev').disabled = true;
+  document.getElementById('btn-next-case').disabled = true;
+  document.getElementById('stats-view').classList.add('visible');
+
+  const total = allCases.length;
+  const done = doneCases.size;
+  const pct = total > 0 ? Math.round(done/total*100) : 0;
+
+  // Find best/worst
+  const catDone = {}, catTotal = {};
+  CATS.forEach(c => { catDone[c] = 0; catTotal[c] = 0; });
+  allCases.forEach(c => {
+    const k = normCat(c.category);
+    if (catTotal[k] !== undefined) {
+      catTotal[k]++;
+      if (doneCases.has(c.id)) catDone[k]++;
+    }
+  });
+  const catPcts = CATS.map(c => ({ cat:c, pct: catTotal[c] ? Math.round(catDone[c]/catTotal[c]*100) : 0 }));
+  catPcts.sort((a,b) => b.pct - a.pct);
+  const best = catPcts[0];
+  const worst = catPcts[catPcts.length-1];
+
+  document.getElementById('stats-hero').innerHTML = `
+    <div class="stat-card"><div class="stat-n">${done}</div><div class="stat-l">Cas terminés</div></div>
+    <div class="stat-card"><div class="stat-n">${pct}%</div><div class="stat-l">Progression globale</div></div>
+    <div class="stat-card"><div class="stat-n stat-highlight" style="font-size:1rem;margin-top:4px">${best.cat}</div><div class="stat-l">Système fort (${best.pct}%)</div></div>
+    <div class="stat-card"><div class="stat-n stat-warn" style="font-size:1rem;margin-top:4px">${worst.cat}</div><div class="stat-l">À renforcer (${worst.pct}%)</div></div>`;
+
+  document.getElementById('stats-cats').innerHTML = CATS.map(cat => {
+    const theme = THEMES[cat];
+    const t = catTotal[cat] || 0;
+    const d = catDone[cat] || 0;
+    const p = t ? Math.round(d/t*100) : 0;
+    return `<div class="cat-progress-row">
+      <span class="cpr-dot" style="background:${theme.dot}"></span>
+      <span class="cpr-name">${cat}</span>
+      <div class="cpr-bar-wrap"><div class="cpr-bar" style="width:${p}%;background:${theme.dot}"></div></div>
+      <span class="cpr-pct">${p}%</span>
+      <span class="cpr-counts">${d}/${t}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('main').scrollTo(0,0);
+}
+
+// ════════════════════════════════════════════════════
+//  USER MENU
+// ════════════════════════════════════════════════════
+function toggleUserMenu() {
+  document.getElementById('user-menu').classList.toggle('open');
+}
+document.addEventListener('click', e => {
+  const menu = document.getElementById('user-menu');
+  if (menu.classList.contains('open') && !menu.contains(e.target) && e.target.id !== 'header-avatar') {
+    menu.classList.remove('open');
+  }
+});
+
+function hardReset() {
+  if (confirm('Effacer toute votre progression ? Cette action est irréversible.')) {
+    localStorage.removeItem(LS_DONE);
+    doneCases = new Set();
+    renderGrid();
+    renderWelcome();
+    showToast('Progression réinitialisée.');
+  }
+}
+
+// ════════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════════
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ════════════════════════════════════════════════════
+//  KEYBOARD
+// ════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !document.getElementById('login-screen').classList.contains('hidden')) doLogin();
+  if (e.key === 'ArrowLeft' && currentCase) navigateCase(-1);
+  if (e.key === 'ArrowRight' && currentCase) navigateCase(1);
+  if (e.key === 'Escape') {
+    if (currentCase) goBack();
+    document.getElementById('user-menu').classList.remove('open');
+  }
+});
+
+// ════════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════════
+(function boot() {
+  const saved = sessionStorage.getItem(SS_USER);
+  if (saved) {
+    try {
+      currentUser = JSON.parse(saved);
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      initApp();
+    } catch(e) { sessionStorage.removeItem(SS_USER); }
+  }
+})();
+</script>
+</body>
+</html>
